@@ -13,6 +13,7 @@ Set up a cortex workspace for a research agent using sqlite and ollama
 The agent runs:
 
 ```bash
+npm install @fozikio/cortex-engine
 npx fozikio init my-agent --store sqlite --embed ollama --llm ollama
 ```
 

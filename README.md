@@ -108,7 +108,7 @@ Each agent gets isolated memory via namespaces. See the **[Architecture](#archit
 
 ### Agent-First Setup
 
-The fastest path: open an AI agent in an empty directory and say *"set up a cortex workspace."* The agent runs `npx fozikio init`, reads the generated files, and is immediately productive. See the **[Agent-First Setup](docs/agent-first-setup.md)** guide for the full walkthrough.
+The fastest path: open an AI agent in an empty directory and say *"set up a cortex workspace."* The agent installs `@fozikio/cortex-engine`, runs `npx fozikio init`, reads the generated files, and is immediately productive. See the **[Agent-First Setup](docs/agent-first-setup.md)** guide for the full walkthrough.
 
 ### Dashboard
 

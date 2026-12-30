@@ -18,7 +18,7 @@ The last release. The project is finished and the repository is archived; the pa
 
 ### Security
 
-- `@grpc/grpc-js` 1.14.7.
+- `@grpc/grpc-js` 1.14.7, and `ws` 8.23.4, which fixes two high-severity denial-of-service advisories.
 
 ## [1.13.0] — 2026-12-30
 

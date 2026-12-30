@@ -1,6 +1,6 @@
 {
   "name": "@fozikio/cortex-engine",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "description": "Portable cognitive engine for AI agents — storage, embeddings, memory, FSRS, and MCP server",
   "type": "module",
   "main": "dist/index.js",
@@ -76,7 +76,7 @@
     "spaced-repetition"
   ],
   "license": "MIT",
-  "author": "Fozikio <hello@fozikio.com>",
+  "author": "Fozikio <fozikio@fozikio.com>",
   "repository": {
     "type": "git",
     "url": "https://github.com/Fozikio/cortex-engine.git"

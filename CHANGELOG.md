@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.13.0] — 2026-12-30
+
 ### Fixed
 
 - **A fresh install works by following the README.** Before, the first `observe` failed because no guide mentioned `@huggingface/transformers`, `query` failed unless Ollama was running, and `init my-agent -y` created a folder named `-y`.

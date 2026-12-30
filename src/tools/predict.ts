@@ -60,7 +60,8 @@ export const predictTool: ToolDefinition = {
     }
 
     // HyDE-expand the composite context and search
-    const embedding = await hydeExpand(compositeContext, ctx.llm, ctx.embed);
+    let hydeSkipped: string | undefined;
+    const embedding = await hydeExpand(compositeContext, ctx.llm, ctx.embed, (reason) => { hydeSkipped = reason; });
     const initial = await store.findNearest(embedding, TOP_K * 2);
     const activated = await spreadActivation(store, initial, embedding, 1);
 
@@ -111,6 +112,7 @@ export const predictTool: ToolDefinition = {
         recent_observations: recentObs.length,
         hint_provided: Boolean(contextHint),
       },
+      hyde_skipped: hydeSkipped,
       namespace: namespace ?? ctx.namespaces.getDefaultNamespace(),
       count: reranked.length,
     };

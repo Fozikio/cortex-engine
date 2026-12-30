@@ -33,7 +33,7 @@ Most AI agents forget everything when the session ends. `cortex-engine` fixes th
 - **Information geometry** — locally-adaptive clustering thresholds that respect embedding space curvature, schema congruence scoring
 - **Graph health metrics** — Fiedler value (algebraic connectivity) measures knowledge integration; PE saturation detection prevents identity model ossification
 - **Spaced repetition (FSRS)** — interval-aware scheduling with consolidation-state-dependent decay profiles
-- **Embeddings** — pluggable providers (built-in, OpenAI, Vertex AI, Ollama) — no external service required by default
+- **Embeddings** — pluggable providers (built-in, Vertex AI, Ollama) — no external service required by default
 - **LLM-agnostic** — pluggable LLM providers: Ollama (free/local), Gemini, Kimi (Moonshot AI), DeepSeek, Hugging Face, OpenRouter, OpenAI, or any OpenAI-compatible API
 - **Three storage backends** — local SQLite (default), cloud Firestore, and JSON file (backup/migration). All share one `CortexStore` interface — see [docs/storage-backends.md](docs/storage-backends.md)
 - **Atomic transactions** — `withTransaction(fn)` primitive composes multi-step writes. SQLite uses `BEGIN IMMEDIATE` with a per-store mutex; Firestore uses `runTransaction` with a write-routing proxy. See [docs/concurrency.md](docs/concurrency.md)
@@ -92,7 +92,16 @@ cd my-agent
 npx fozikio serve   # starts MCP server
 ```
 
-Your agent now has 60 cognitive tools. The generated `.mcp.json` is version-pinned and platform-aware (Windows `cmd /c` wrapper handled automatically).
+`init` also installs the built-in embedding runtime and its model into `~/.fozikio/embeddings`: about 600 MB, once per
+machine, shared by every workspace. It is not a dependency of the package because it is ten times the size of the rest,
+and you don't need it with `--embed ollama` or `--embed vertex`. To scaffold without it, pass `--skip-embeddings` and run
+`npx fozikio embeddings` later. If something doesn't work, `npx fozikio doctor` names the problem and the command that fixes it.
+
+**No language model is needed to start.** `observe`, `recall` and `query` work with built-in embeddings alone. A model
+([Ollama](https://ollama.com) by default, or a hosted one with `--llm`) adds query expansion and salience scoring, and
+`dream`, `reflect` and `digest` depend on it.
+
+The generated `.mcp.json` is version-pinned and platform-aware (Windows `cmd /c` wrapper handled automatically).
 
 See the **[Quick Start](docs/quick-start.md)** guide for the full 5-minute setup.
 
@@ -147,6 +156,7 @@ Or use it directly:
 
 ```bash
 npx fozikio doctor                         # diagnose the install, with fixes
+npx fozikio embeddings                     # install the built-in embedding runtime
 npx fozikio dashboard                      # live service and memory view
 npx fozikio up                             # start every service, wait until ready
 npx fozikio status                         # service status (exit 1 if unhealthy)
@@ -154,11 +164,11 @@ npx fozikio down                           # stop every service
 npx fozikio serve                          # start MCP server
 ```
 
-**Services.** The default setup (`--embed ollama --llm ollama`, plus NLI adjudication)
+**Services.** The Ollama setup (`--embed ollama --llm ollama`, plus NLI adjudication)
 depends on two background daemons: ollama on `:11434` and the NLI cross-encoder on
-`:11435`. When either stops answering, every semantic tool — `query`, `observe`,
+`:11435`. When ollama stops answering, every semantic tool — `query`, `observe`,
 `wonder`, `dream` — fails while ops, threads and journal keep working, so the failure
-is easy to miss. `fozikio` supervises both:
+is easy to miss. (With built-in embeddings, `query` and `observe` keep working.) `fozikio` supervises both:
 
 ```bash
 npx fozikio service start nli              # start detached, wait for the probe

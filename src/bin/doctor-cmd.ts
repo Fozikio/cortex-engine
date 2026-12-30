@@ -13,10 +13,12 @@ import { parse } from '../cli/args.js';
 import { c } from '../cli/ui/color.js';
 import { mark, sym } from '../cli/ui/symbols.js';
 import { loadConfig } from './config-loader.js';
-import { SERVICE_IDS, SERVICES, type Diagnostic } from '../services/registry.js';
+import type { CortexConfig } from '../core/config.js';
+import { EMBEDDINGS_COMMAND, findEmbedRuntime, runtimeDir } from '../services/embed-runtime.js';
+import { SERVICE_IDS, SERVICES, type Diagnostic, type ServiceId } from '../services/registry.js';
 import { status } from '../services/supervisor.js';
 
-interface Check {
+export interface Check {
   group: string;
   label: string;
   level: 'ok' | 'warn' | 'error';
@@ -42,10 +44,11 @@ function checkNode(): Check {
 
 // ─── Config + store ──────────────────────────────────────────────────────────
 
-function checkConfig(): Check[] {
+function checkConfig(): { checks: Check[]; config?: CortexConfig } {
   const out: Check[] = [];
+  let config: CortexConfig | undefined;
   try {
-    const config = loadConfig();
+    config = loadConfig();
     out.push({
       group: 'config',
       label: 'config.yaml',
@@ -90,7 +93,28 @@ function checkConfig(): Check[] {
       fix: 'run `fozikio init` to scaffold a workspace',
     });
   }
-  return out;
+  return { checks: out, config };
+}
+
+/** `embed: built-in` needs a runtime that `npm install` does not bring. */
+export function checkEmbeddings(config: CortexConfig): Check[] {
+  if (config.embed !== 'built-in') return [];
+  const source = findEmbedRuntime();
+  if (!source) {
+    return [{
+      group: 'config',
+      label: 'embeddings',
+      level: 'error',
+      detail: 'built-in embeddings are not installed: observe and query fail without them',
+      fix: `run \`${EMBEDDINGS_COMMAND}\``,
+    }];
+  }
+  return [{
+    group: 'config',
+    label: 'embeddings',
+    level: 'ok',
+    detail: source === 'shared' ? `built-in, from ${runtimeDir()}` : 'built-in, installed next to the engine',
+  }];
 }
 
 // ─── Services ────────────────────────────────────────────────────────────────
@@ -99,14 +123,42 @@ function fromDiagnostic(group: string, label: string, d: Diagnostic): Check {
   return { group, label, level: d.level, detail: d.message, fix: d.fix };
 }
 
-async function checkServices(): Promise<Check[]> {
+/**
+ * What a service being down means for this config. Reporting an unused daemon as a failure sends
+ * people to install something they do not need.
+ */
+export function serviceNeed(
+  id: ServiceId,
+  config: CortexConfig,
+  env: NodeJS.ProcessEnv = process.env,
+): { need: 'required' | 'partial' | 'unused'; impact?: string } {
+  if (id === 'nli') {
+    return { need: config.nli?.enabled || env.CORTEX_NLI_URL ? 'required' : 'unused' };
+  }
+  if (config.embed === 'ollama') return { need: 'required' };
+  if (config.llm !== 'ollama') return { need: 'unused' };
+  return {
+    need: 'partial',
+    impact: 'observe, recall and query work without it; dream, reflect and digest need a language model',
+  };
+}
+
+async function checkServices(config?: CortexConfig): Promise<Check[]> {
   const out: Check[] = [];
 
   for (const id of SERVICE_IDS) {
     const def = SERVICES[id];
+    const { need, impact } = config ? serviceNeed(id, config) : { need: 'required' as const, impact: undefined };
+
+    if (need === 'unused') {
+      out.push({ group: 'services', label: def.label, level: 'ok', detail: 'not used by this config' });
+      continue;
+    }
+    const failure: Check['level'] = need === 'required' ? 'error' : 'warn';
 
     for (const diagnostic of await def.preflight()) {
-      out.push(fromDiagnostic('services', def.label, diagnostic));
+      const check = fromDiagnostic('services', def.label, diagnostic);
+      out.push(check.level === 'error' ? { ...check, level: failure } : check);
     }
 
     const s = await status(def);
@@ -121,7 +173,7 @@ async function checkServices(): Promise<Check[]> {
       out.push({
         group: 'services',
         label: def.label,
-        level: 'error',
+        level: failure,
         detail: s.detail,
         fix: `run \`fozikio service restart ${def.id}\``,
       });
@@ -129,8 +181,8 @@ async function checkServices(): Promise<Check[]> {
       out.push({
         group: 'services',
         label: def.label,
-        level: 'error',
-        detail: `not responding on ${s.url} ${sym.bullet} ${def.impact}`,
+        level: failure,
+        detail: `not responding on ${s.url} ${sym.bullet} ${impact ?? def.impact}`,
         fix: s.supervisable
           ? `run \`fozikio service start ${def.id}\``
           : 'cannot be started from here — see the warnings above',
@@ -179,10 +231,12 @@ function render(checks: Check[]): void {
 export async function runDoctor(argv: string[]): Promise<void> {
   const parsed = parse(argv);
 
+  const { checks: configChecks, config } = checkConfig();
   const checks: Check[] = [
     checkNode(),
-    ...checkConfig(),
-    ...(await checkServices()),
+    ...configChecks,
+    ...(config ? checkEmbeddings(config) : []),
+    ...(await checkServices(config)),
   ];
 
   if (parsed.globals.json) {

@@ -13,6 +13,14 @@ import { retrievability, elapsedDaysSince } from '../engines/fsrs.js';
 import { str, optStr, optNum, optBool, fireTriggers, fireBridges } from './_helpers.js';
 import { normalizeSalience } from '../engines/salience.js';
 
+/**
+ * Default `min_score`. A bare question sits further from the fact that answers it than a HyDE passage does,
+ * so a search whose expansion was skipped needs a lower floor. Measured with all-MiniLM-L6-v2 on 16
+ * question/fact pairs: 0.3 keeps 7 of the right answers, 0.2 keeps 13 and lets 5% of unrelated facts through.
+ */
+const MIN_SCORE = 0.3;
+const MIN_SCORE_UNEXPANDED = 0.2;
+
 export const queryTool: ToolDefinition = {
   name: 'query',
   category: 'memory',
@@ -26,7 +34,7 @@ export const queryTool: ToolDefinition = {
       namespace: { type: 'string', description: 'Memory namespace to search (defaults to default)' },
       limit: { type: 'number', description: 'Max results (default: 5)' },
       hyde: { type: 'boolean', description: 'Expand query for better conceptual matches (default: true)' },
-      min_score: { type: 'number', description: 'Minimum similarity score threshold (default: 0.3). Results below this are dropped.' },
+      min_score: { type: 'number', description: 'Minimum similarity score threshold (default: 0.3, or 0.2 when no language model could expand the query). Results below this are dropped.' },
       category: { type: 'string', description: 'Filter results to a specific category (belief, pattern, entity, topic, value, project, insight, observation)' },
       lexical: { type: 'boolean', description: 'Merge full-text keyword matches into the candidate set for exact-term recall (default: true)' },
     },
@@ -37,7 +45,6 @@ export const queryTool: ToolDefinition = {
     const namespace = optStr(args, 'namespace');
     const limit = optNum(args, 'limit', 5);
     const useHyde = optBool(args, 'hyde', true);
-    const minScore = optNum(args, 'min_score', 0.3);
     const categoryFilter = optStr(args, 'category');
     const useLexical = optBool(args, 'lexical', true);
 
@@ -45,11 +52,14 @@ export const queryTool: ToolDefinition = {
 
     // Embed query — with HyDE expansion if enabled
     let queryEmbedding: number[];
+    let hydeSkipped: string | undefined;
     if (useHyde) {
-      queryEmbedding = await hydeExpand(text, ctx.llm, ctx.embed);
+      queryEmbedding = await hydeExpand(text, ctx.llm, ctx.embed, (reason) => { hydeSkipped = reason; });
     } else {
       queryEmbedding = await ctx.embed.embed(text);
     }
+
+    const minScore = optNum(args, 'min_score', hydeSkipped === undefined ? MIN_SCORE : MIN_SCORE_UNEXPANDED);
 
     // Find nearest memories (fetch extra to allow for filtering)
     const fetchLimit = Math.max(limit * 3, 15);
@@ -139,7 +149,8 @@ export const queryTool: ToolDefinition = {
 
     return {
       query: text,
-      hyde_used: useHyde,
+      hyde_used: useHyde && hydeSkipped === undefined,
+      hyde_skipped: hydeSkipped,
       lexical_used: useLexical,
       lexical_added: lexicalAdded,
       namespace: resolvedNs,

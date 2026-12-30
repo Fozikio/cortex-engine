@@ -99,7 +99,7 @@ interface ParsedConfigArgs {
 
 const VALID_STORES: ReadonlyArray<CortexConfig['store']> = ['sqlite', 'firestore'];
 const VALID_EMBEDS: ReadonlyArray<CortexConfig['embed']> = ['built-in', 'ollama', 'vertex'];
-const VALID_LLMS: ReadonlyArray<CortexConfig['llm']> = ['ollama', 'gemini', 'anthropic', 'openai'];
+const VALID_LLMS: ReadonlyArray<CortexConfig['llm']> = ['ollama', 'gemini', 'anthropic', 'openai', 'kimi'];
 
 function parseArgs(args: string[]): ParsedConfigArgs {
   let showPath = false;

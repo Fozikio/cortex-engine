@@ -59,6 +59,8 @@ export const contextTool: ToolDefinition = {
     const tier = parseTier(args['tier']);
     const namespace = optStr(args, 'namespace');
     const useHyde = optBool(args, 'hyde', true);
+    let hydeSkipped: string | undefined;
+    const onHydeFallback = (reason: string): void => { hydeSkipped = reason; };
 
     const store = ctx.namespaces.getStore(namespace);
     const resolvedNs = namespace ?? ctx.namespaces.getDefaultNamespace();
@@ -97,7 +99,7 @@ export const contextTool: ToolDefinition = {
     // ── L1: semantic top-15 + immediate graph edges ─────────────────────────
     if (tier === 'L1') {
       const embedding = useHyde
-        ? await hydeExpand(text, ctx.llm, ctx.embed)
+        ? await hydeExpand(text, ctx.llm, ctx.embed, onHydeFallback)
         : await ctx.embed.embed(text);
 
       const nearest = await store.findNearest(embedding, 15);
@@ -128,7 +130,8 @@ export const contextTool: ToolDefinition = {
       return {
         tier: 'L1',
         namespace: resolvedNs,
-        hyde_used: useHyde,
+        hyde_used: useHyde && hydeSkipped === undefined,
+        hyde_skipped: hydeSkipped,
         count: sorted.length,
         memories: sorted.map(({ r, compositeScore, ret, links }) => ({
           id: r.memory.id,
@@ -149,7 +152,7 @@ export const contextTool: ToolDefinition = {
     // ── L2: multi-anchor retrieval + spread activation ──────────────────────
     const candidates = await multiAnchorRetrieval(store, ctx.embed, ctx.llm, text, 10);
     const embedding = useHyde
-      ? await hydeExpand(text, ctx.llm, ctx.embed)
+      ? await hydeExpand(text, ctx.llm, ctx.embed, onHydeFallback)
       : await ctx.embed.embed(text);
     const activated = await spreadActivation(store, candidates, embedding, 2);
 
@@ -207,7 +210,8 @@ export const contextTool: ToolDefinition = {
     return {
       tier: 'L2',
       namespace: resolvedNs,
-      hyde_used: useHyde,
+      hyde_used: useHyde && hydeSkipped === undefined,
+      hyde_skipped: hydeSkipped,
       count: filtered.length,
       memories: filtered.map((r) => r.data),
     };

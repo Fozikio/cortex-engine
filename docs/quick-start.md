@@ -20,6 +20,15 @@ This creates:
 - `.mcp.json` — MCP server config (ready for Claude Code)
 - `CLAUDE.md` / `AGENTS.md` — tool reference for your AI agent
 
+It also installs the built-in embedding runtime and its model into `~/.fozikio/embeddings`. That is about 600 MB, once per
+machine. If the download fails, or you passed `--skip-embeddings`, run this before you go on:
+
+```bash
+npx fozikio embeddings
+```
+
+You don't need it if you embed with Ollama or Vertex (`--embed ollama`, `--embed vertex`).
+
 ## 3. Start the MCP server
 
 ```bash
@@ -33,6 +42,8 @@ The server runs on stdio. Your MCP client (Claude Code, Cursor, etc.) connects v
 ```bash
 npx fozikio serve
 ```
+
+If anything doesn't work, `npx fozikio doctor` says what is wrong and which command fixes it.
 
 ## 4. Connect your AI agent
 
@@ -51,15 +62,17 @@ If using Claude Code, it auto-detects `.mcp.json`. Otherwise, add this to your M
 
 ## 5. Use it
 
-Your agent now has 57 cognitive tools. The basics:
+The basics:
 
 ```
 query("what do I know about authentication?")   # search memories
 observe("The API uses JWT tokens with 1h expiry")  # record a fact
 wonder("Should we switch to session-based auth?")  # record a question
 recall()                                            # see recent observations
-dream()                                             # consolidate into long-term memory
 ```
+
+These work without a language model. Without one, `query` is a plain semantic search and says so in its result
+(`hyde_skipped`). With one, it expands the question first, and `observe` scores how much each fact matters.
 
 That's it. Read before you write. Tool descriptions guide the rest.
 
@@ -70,7 +83,7 @@ Edit `.fozikio/agent.yaml` to change:
 | Setting | Options | Default |
 |---------|---------|---------|
 | Storage | `sqlite`, `firestore` | `sqlite` |
-| Embeddings | `built-in`, `ollama`, `vertex`, `openai` | `built-in` |
+| Embeddings | `built-in`, `ollama`, `vertex` | `built-in` |
 | LLM | `ollama`, `gemini`, `anthropic`, `openai`, `kimi` | `ollama` |
 
 ```bash
@@ -82,7 +95,11 @@ npx fozikio config --llm kimi
 
 ## Local defaults
 
-Out of the box, cortex-engine uses **SQLite** (local file) and **built-in** embeddings (no external model needed). No cloud accounts required.
+Out of the box, cortex-engine uses **SQLite** (local file) and **built-in** embeddings (a small model that runs inside the server). No cloud accounts required.
+
+The default language model is Ollama's `qwen3:14b`. Nothing breaks if Ollama isn't running, but `dream`, `reflect` and `digest`
+need a model. Install Ollama and run `ollama pull qwen3:14b`, or pick a hosted model at the start with
+`npx fozikio init my-agent --llm gemini` (or `anthropic`, `openai`, `kimi`).
 
 To use Ollama instead, install it from [ollama.com](https://ollama.com), pull an embedding model, and set `--embed ollama`:
 

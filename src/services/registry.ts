@@ -80,7 +80,7 @@ function ollamaBinary(): string | null {
 const ollama: ServiceDef = {
   id: 'ollama',
   label: 'ollama',
-  impact: 'embeddings and LLM calls — query, observe, wonder and dream all fail without it',
+  impact: 'embeddings and LLM calls: with `embed: ollama`, query, observe, wonder and dream all fail without it',
   probeUrl: () => `${ollamaUrl().replace(/\/$/, '')}/api/tags`,
   probeTimeoutMs: 2000,
   readyTimeoutMs: 15_000,

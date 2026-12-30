@@ -116,7 +116,7 @@ Returns memories ranked by semantic similarity to a question, with HyDE expansio
   - `namespace` `string` — Memory namespace to search (defaults to default)
   - `limit` `number` — Max results (default: 5)
   - `hyde` `boolean` — Expand query for better conceptual matches (default: true)
-  - `min_score` `number` — Minimum similarity score threshold (default: 0.3). Results below this are dropped.
+  - `min_score` `number` — Minimum similarity score threshold (default: 0.3, or 0.2 when no language model could expand the query). Results below this are dropped.
   - `category` `string` — Filter results to a specific category (belief, pattern, entity, topic, value, project, insight, observation)
   - `lexical` `boolean` — Merge full-text keyword matches into the candidate set for exact-term recall (default: true)
 

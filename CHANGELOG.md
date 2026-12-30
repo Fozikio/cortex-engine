@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **A fresh install works by following the README.** Before, the first `observe` failed because no guide mentioned `@huggingface/transformers`, `query` failed unless Ollama was running, and `init my-agent -y` created a folder named `-y`.
+  - **`fozikio init` installs the built-in embedding runtime** and its model into `~/.fozikio/embeddings`, then embeds one string to prove it works. If that fails, it exits 1 and prints the command to run. It stays out of `dependencies` because it takes about 500 MB on disk plus a 90 MB model, against 56 MB for everything else, and Ollama and Vertex users never load it. It goes outside the project so that local, global and `npx` installs (the generated `.mcp.json` uses `npx`) all find the same copy.
+  - **`query`, `context` and `predict` no longer need a language model.** When HyDE expansion fails, they search with the text as given. The result reports `hyde_used: false` and the reason in `hyde_skipped`. In that case `query` defaults to `min_score` 0.2 instead of 0.3, because a bare question scores lower against its answer than an expanded one: at 0.3 the quick start's own example found nothing.
+  - **`observe` without a language model stores a memory right away.** It used to give the text a placeholder salience of 0.5 and queue it, so `query` could not find it until a consolidation ran. A salience passed by the caller is still honoured.
+  - **`init` accepts `-y` and `--yes`,** and rejects any other unknown flag instead of using it as the workspace name.
+- `init --llm <provider>` is written to `agent.yaml`. It was parsed and dropped, so every workspace used Ollama. `init` and `config` now also accept `kimi`, as the docs said.
+- `fozikio doctor` reports missing built-in embeddings, and no longer fails over a service the config doesn't use.
+
+### Added
+
+- `fozikio embeddings` installs or repairs the built-in embedding runtime. `init --skip-embeddings` leaves it out.
+
+### Changed
+
+- The optional peer range for `@huggingface/transformers` is now `^3.8.1 || ^4.4.0`. `init` installs 4.4, because 3.x brings in `sharp` and `tar` versions with open high-severity advisories. Both return the same vectors, so existing stores need no re-embedding.
+
 ## [1.12.0] — 2026-10-25
 
 ### Changed

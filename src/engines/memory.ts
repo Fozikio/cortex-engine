@@ -103,22 +103,31 @@ export async function predictionErrorGate(
 export async function hydeExpand(
   query: string,
   llm: LLMProvider,
-  embed: EmbedProvider
+  embed: EmbedProvider,
+  onFallback?: (reason: string) => void,
 ): Promise<number[]> {
-  const hypothetical = await llm.generate(
-    HYDE_EXPAND.build({ query }),
-    {
-      temperature: 0.3,
-      maxTokens: 200,
-      systemPrompt: 'You are a knowledge retrieval assistant. Generate hypothetical document passages for semantic search.',
-    }
-  );
+  // Expansion only improves a search, so nothing that goes wrong with the LLM
+  // may fail one. Without a reachable model, or when it returns nothing
+  // (provider quirk, prompt filtering), embed the raw query: a plain semantic
+  // search. `onFallback` hears why, so callers can report it.
+  let hypothetical = '';
+  let reason = 'the language model returned nothing';
+  try {
+    hypothetical = await llm.generate(
+      HYDE_EXPAND.build({ query }),
+      {
+        temperature: 0.3,
+        maxTokens: 200,
+        systemPrompt: 'You are a knowledge retrieval assistant. Generate hypothetical document passages for semantic search.',
+      }
+    );
+  } catch (err) {
+    reason = err instanceof Error ? err.message : String(err);
+  }
 
-  // Fallback: if the LLM still returns nothing (provider quirk, prompt
-  // filtering, etc.), embed the raw query so the search degrades gracefully
-  // to the non-HyDE behavior instead of crashing downstream consumers.
-  const text = hypothetical?.trim() ? hypothetical : query;
-  return embed.embed(text);
+  if (hypothetical?.trim()) return embed.embed(hypothetical);
+  onFallback?.(reason);
+  return embed.embed(query);
 }
 
 /**

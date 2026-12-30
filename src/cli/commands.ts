@@ -12,6 +12,7 @@ import { runConfig } from '../bin/config-cmd.js';
 import { runDigest } from '../bin/digest-cmd.js';
 import { runDoctor } from '../bin/doctor-cmd.js';
 import { runHealth } from '../bin/health-cmd.js';
+import { runEmbeddings } from '../bin/embeddings-cmd.js';
 import { runInit } from '../bin/init.js';
 import { runMaintain } from '../bin/maintain-cmd.js';
 import { runMigrate } from '../bin/migrate-cmd.js';
@@ -80,7 +81,13 @@ export function buildTree(version: string): CommandTree {
     },
     init: {
       summary: 'scaffold a new agent workspace',
-      run: (argv) => { runInit(argv); },
+      run: (argv) => runInit(argv),
+      detail: '--skip-embeddings  scaffold only, do not install built-in embeddings',
+    },
+    embeddings: {
+      summary: 'install the built-in embedding runtime and model',
+      run: runEmbeddings,
+      detail: 'installed once per machine, in ~/.fozikio/embeddings; safe to repeat',
     },
     config: {
       summary: 'view or edit configuration',

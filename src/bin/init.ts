@@ -10,16 +10,20 @@
  * Options:
  *   --store sqlite|firestore   Storage backend (default: sqlite)
  *   --embed built-in|ollama|vertex   Embedding provider (default: built-in)
- *   --llm ollama|gemini|anthropic|openai   LLM provider (default: ollama)
+ *   --llm ollama|gemini|anthropic|openai|kimi   LLM provider (default: ollama)
  *   --namespace <name>   Default namespace name (default: default)
  *   --here   Scaffold into current directory instead of creating <name>/
  *   --obsidian   Create .obsidian/ structure
+ *   --skip-embeddings   Scaffold only; do not install the built-in embedding runtime
+ *   -y, --yes   Accepted for scripts; init asks nothing
  */
 
 import { mkdirSync, writeFileSync, existsSync, readFileSync, cpSync, readdirSync, chmodSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
 import type { CortexConfig } from '../core/config.js';
 import { fileURLToPath } from 'node:url';
+import { ensureEmbeddings } from './embeddings-cmd.js';
+import { EMBEDDINGS_COMMAND } from '../services/embed-runtime.js';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -45,6 +49,7 @@ interface InitOptions {
   namespace: string;
   here: boolean;
   obsidian: boolean;
+  skipEmbeddings: boolean;
 }
 
 // ─── Arg Parsing ───────────────────────────────────────────────────────────
@@ -58,6 +63,7 @@ export function parseInitArgs(args: string[]): InitOptions | null {
     namespace: 'default',
     here: false,
     obsidian: false,
+    skipEmbeddings: false,
   };
 
   let i = 0;
@@ -68,6 +74,10 @@ export function parseInitArgs(args: string[]): InitOptions | null {
       opts.here = true;
     } else if (arg === '--obsidian') {
       opts.obsidian = true;
+    } else if (arg === '--skip-embeddings') {
+      opts.skipEmbeddings = true;
+    } else if (arg === '-y' || arg === '--yes') {
+      // Nothing to confirm: init never prompts.
     } else if (arg === '--store') {
       const val = args[++i];
       if (val !== 'sqlite' && val !== 'firestore') {
@@ -84,14 +94,14 @@ export function parseInitArgs(args: string[]): InitOptions | null {
       opts.embed = val;
     } else if (arg === '--llm') {
       const val = args[++i];
-      if (val !== 'ollama' && val !== 'gemini' && val !== 'anthropic' && val !== 'openai') {
-        console.error(`[fozikio] Invalid --llm value: ${val}. Must be ollama, gemini, anthropic, or openai.`);
+      if (val !== 'ollama' && val !== 'gemini' && val !== 'anthropic' && val !== 'openai' && val !== 'kimi') {
+        console.error(`[fozikio] Invalid --llm value: ${val}. Must be ollama, gemini, anthropic, openai, or kimi.`);
         return null;
       }
       opts.llm = val;
     } else if (arg === '--namespace') {
       opts.namespace = args[++i] ?? 'default';
-    } else if (!arg.startsWith('--')) {
+    } else if (!arg.startsWith('-')) {
       opts.name = arg;
     } else {
       console.error(`[fozikio] Unknown option: ${arg}`);
@@ -139,10 +149,12 @@ cortex:
   project:
     store: ${opts.store}
     embed: ${opts.embed}
+    llm: ${opts.llm}
     primary: true
   personal:
     store: ${opts.store}
     embed: ${opts.embed}
+    llm: ${opts.llm}
 
 credentials:
   dir: credentials/
@@ -631,7 +643,11 @@ function installSkills(packageRoot: string, targetDir: string, skills: string[])
 
 // ─── Scaffold ──────────────────────────────────────────────────────────────
 
-export function runInit(args: string[], cwd: string = process.cwd()): void {
+export async function runInit(
+  args: string[],
+  cwd: string = process.cwd(),
+  setupEmbeddings: () => Promise<boolean> = ensureEmbeddings,
+): Promise<void> {
   const opts = parseInitArgs(args);
   if (!opts) {
     process.exit(1);
@@ -738,13 +754,12 @@ export function runInit(args: string[], cwd: string = process.cwd()): void {
 
   // Success output
   const relativePath = opts.here ? '.' : opts.name;
-  const embedNote = opts.embed === 'built-in' ? ' (23MB, downloads on first use)' : '';
   const toolCount = 25 + (pluginSections ? pluginSections.split('| `').length - 1 : 0);
 
   const log = (s: string) => console.error(s);
   log('');
   log(`  \u25C7 store \u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7 ${opts.store}`);
-  log(`  \u25C7 embeddings \u00B7\u00B7\u00B7 ${opts.embed}${embedNote}`);
+  log(`  \u25C7 embeddings \u00B7\u00B7\u00B7 ${opts.embed}`);
   log(`  \u25C7 namespaces \u00B7\u00B7\u00B7 2 configured (edit agent.yaml to add more)`);
   log(`  \u25C7 tools \u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7 ${toolCount} registered`);
   if (installedHooks.length > 0) {
@@ -767,6 +782,16 @@ export function runInit(args: string[], cwd: string = process.cwd()): void {
   log('');
   log(`  ${opts.name} initialized at ./${relativePath}/`);
   log('');
+
+  // Before "next: serve", so that following the printed steps ends in a server whose observe works.
+  if (opts.embed === 'built-in') {
+    if (opts.skipEmbeddings) {
+      log(`  embeddings skipped; before the first observe, run: ${EMBEDDINGS_COMMAND}`);
+    } else if (!await setupEmbeddings()) {
+      process.exitCode = 1;
+    }
+    log('');
+  }
   if (!opts.here) {
     log(`  next: cd ${opts.name} && npx fozikio serve`);
   } else {

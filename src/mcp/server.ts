@@ -18,6 +18,7 @@ import type { CortexConfig } from '../core/config.js';
 import { resolveModelTier } from '../core/config.js';
 import { FederationClient } from '../federation/client.js';
 import { LocalNLIProvider } from '../providers/nli-http.js';
+import { EMBEDDINGS_COMMAND, findEmbedRuntime } from '../services/embed-runtime.js';
 
 function getPackageVersion(): string {
   try {
@@ -311,6 +312,11 @@ async function createEmbedProvider(config: CortexConfig): Promise<EmbedProvider>
   switch (config.embed) {
     case 'built-in': {
       const { BuiltInEmbedProvider } = await import('../providers/builtin-embed.js');
+      if (!findEmbedRuntime()) {
+        // Not fatal: recall, threads and ops need no embeddings. Say it at startup all the same,
+        // rather than only when the first observe fails.
+        console.error(`  built-in embeddings are not installed: observe and query will fail. Run: ${EMBEDDINGS_COMMAND}`);
+      }
       return new BuiltInEmbedProvider();
     }
     case 'ollama':

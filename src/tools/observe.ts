@@ -60,6 +60,7 @@ export const observeTool: ToolDefinition = {
 
     // Auto-score importance when salience not explicitly provided
     let salience: number;
+    let scored = true;
     if (typeof args['salience'] === 'number') {
       salience = normalizeSalience(args['salience']);
     } else {
@@ -71,6 +72,7 @@ export const observeTool: ToolDefinition = {
         salience = normalizeSalience(scoreResult.composite, 0.5);
       } catch {
         salience = 0.5;
+        scored = false;
       }
     }
 
@@ -279,8 +281,14 @@ export const observeTool: ToolDefinition = {
     // enough to route through the dream pipeline by default); in that case
     // the new memory carries a `related` edge to the gate's nearest match
     // so the two never appear disconnected between here and the next dream.
+    //
+    // With no language model to score it, 0.5 is a placeholder, not a verdict.
+    // Queueing on it would hide the observation from query() until the next
+    // consolidation, so an unscored one becomes a memory right away.
     const salienceExplicit = typeof args['salience'] === 'number';
-    if ((gate.decision === 'novel' || (gate.decision === 'link' && salienceExplicit)) && salience >= 0.7) {
+    const createNow = !scored
+      || (salience >= 0.7 && (gate.decision === 'novel' || salienceExplicit));
+    if (createNow) {
       const memName = explicitName ?? await deriveName(text, ctx.llm);
       const category = explicitCategory ?? inferCategory(text);
       // Memory creation + observation mark-processed (+ the link edge, when
@@ -330,7 +338,9 @@ export const observeTool: ToolDefinition = {
         salience,
         message: gate.decision === 'link'
           ? `Related observation (salience ${salience.toFixed(2)}) -> new memory created and linked (similarity: ${gate.max_similarity.toFixed(2)})`
-          : 'Novel high-salience observation -> new memory created immediately',
+          : scored
+            ? 'Novel high-salience observation -> new memory created immediately'
+            : 'Novel observation -> new memory created immediately (no language model to score it)',
       };
 
       const resolvedNs = namespace ?? ctx.namespaces.getDefaultNamespace();

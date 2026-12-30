@@ -83,7 +83,7 @@ function render(metas: ToolMetadata[]): string {
     const tools = (grouped.get(cat) ?? []).slice().sort((a, b) => a.name.localeCompare(b.name));
     if (tools.length === 0) continue;
     const heading = CATEGORY_HEADINGS[cat];
-    const slug = heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const slug = heading.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-');
     lines.push(`- [${heading}](#${slug}) (${tools.length})`);
   }
   lines.push('');

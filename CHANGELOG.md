@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [1.13.1] — 2026-12-30
+
+The last release. The project is finished and the repository is archived; the package stays on npm.
+
+### Changed
+
+- The README says the project is finished, who it still suits, and where its known gaps are. It no longer claims more than the code does: goals steer `wander`, not consolidation, and a new workspace has 13 of the 60 tools on.
+
+### Fixed
+
+- The quick start named an Ollama embedding model that isn't the default. It now pulls `qwen3-embedding:0.6b`.
+- `dream` describes its eight phases by the names the code uses.
+- The tools reference's index links work for headings with an ampersand (#188).
+
+### Security
+
+- `@grpc/grpc-js` 1.14.7.
+
 ## [1.13.0] — 2026-12-30
 
 ### Fixed

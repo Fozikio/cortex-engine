@@ -1,5 +1,5 @@
 /**
- * dream — run the 7-phase memory consolidation cycle.
+ * dream — run the 8-phase memory consolidation cycle.
  */
 
 import type { ToolDefinition, ToolContext } from '../mcp/tools.js';
@@ -11,7 +11,7 @@ const CONSOLIDATION_HISTORY = 'consolidation_history';
 export const dreamTool: ToolDefinition = {
   name: 'dream',
   category: 'consolidation',
-  description: 'Runs the 7-phase consolidation cycle: cluster, refine, mint, link, FSRS review, cross-domain synthesis, narrative summary. Heavyweight — run on schedule.',
+  description: 'Runs the 8-phase consolidation cycle: cluster, refine, create, connect, score, abstract, hindsight, report. Heavyweight — run on schedule.',
   whenToUse: 'You want to process accumulated observations into long-term memories.',
   doNotUse: 'You only need to ingest one document (use digest) or reflect on identity (use ruminate).',
   inputSchema: {

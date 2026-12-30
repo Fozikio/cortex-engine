@@ -11,14 +11,14 @@ Total tools: 60. Categories: 13.
 - [Beliefs](#beliefs) (4)
 - [Ops Log](#ops-log) (3)
 - [Threads](#threads) (4)
-- [Journal & Identity](#journal-identity) (5)
+- [Journal & Identity](#journal--identity) (5)
 - [Social](#social) (4)
 - [Content](#content) (3)
 - [Graph](#graph) (4)
 - [Vitals](#vitals) (2)
-- [Agents & Goals](#agents-goals) (2)
+- [Agents & Goals](#agents--goals) (2)
 - [Maintenance](#maintenance) (5)
-- [Meta & Signals](#meta-signals) (8)
+- [Meta & Signals](#meta--signals) (8)
 
 ## Memory
 
@@ -230,7 +230,7 @@ Ingests a single document — extracts facts as observations and generates refle
 
 ### `dream`
 
-Runs the 7-phase consolidation cycle: cluster, refine, mint, link, FSRS review, cross-domain synthesis, narrative summary. Heavyweight — run on schedule.
+Runs the 8-phase consolidation cycle: cluster, refine, create, connect, score, abstract, hindsight, report. Heavyweight — run on schedule.
 
 **Use when:** You want to process accumulated observations into long-term memories.
 

@@ -5,6 +5,12 @@
 [![GitHub stars](https://img.shields.io/github/stars/Fozikio/cortex-engine)](https://github.com/Fozikio/cortex-engine/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+> **This project is finished.** 1.13.1 is the last release. The repository is archived: there will be no more fixes, and nobody can open new issues or pull requests. The npm package stays up, and the MIT licence lets you fork it.
+>
+> Cortex was built in early 2026, when coding agents forgot everything between sessions. Many now keep their own memory, Claude Code included. If yours does, try that first. Cortex is still useful if you want a memory you host yourself, that any MCP client can search, or if you want to read how one was built.
+>
+> The [open issues](https://github.com/Fozikio/cortex-engine/issues) are the known gaps. Read them before you build on this. The install was tested on Windows with Node 22. The Docker image [doesn't include the built-in embeddings](https://github.com/Fozikio/cortex-engine/issues/179).
+
 Persistent memory for AI agents. Open source, LLM-agnostic, works with any MCP client.
 
 <p align="center">
@@ -23,12 +29,12 @@ Persistent memory for AI agents. Open source, LLM-agnostic, works with any MCP c
 
 ## What It Does
 
-Most AI agents forget everything when the session ends. `cortex-engine` fixes that — it gives agents a persistent memory layer that survives across sessions, models, and runtimes.
+`cortex-engine` gives agents a memory layer that lasts across sessions, models and runtimes.
 
 - **Semantic memory** — store and retrieve observations, beliefs, questions, and hypotheses as interconnected nodes
 - **Belief tracking** — agents hold positions that update when new evidence contradicts them
-- **Two-phase dream consolidation** — NREM compression (cluster, refine, create) + REM integration (connect, score, abstract) — modeled on biological sleep stages
-- **Goal-directed cognition** — `goal_set` creates desired future states that generate forward prediction error, biasing consolidation and exploration toward what matters
+- **Two-phase dream consolidation** — NREM compression (cluster, refine, create) + REM integration (connect, score, abstract, hindsight, report) — modeled on biological sleep stages
+- **Goal-directed cognition** — `goal_set` stores desired future states, and `wander` leans toward memories near them
 - **Neuroscience-grounded retrieval** — GNN neighborhood aggregation, query-conditioned spreading activation, multi-anchor Thousand Brains voting, epistemic foraging
 - **Information geometry** — locally-adaptive clustering thresholds that respect embedding space curvature, schema congruence scoring
 - **Graph health metrics** — Fiedler value (algebraic connectivity) measures knowledge integration; PE saturation detection prevents identity model ossification
@@ -41,9 +47,7 @@ Most AI agents forget everything when the session ends. `cortex-engine` fixes th
 - **Typed tool catalogue** — every cognitive tool carries `category` + `whenToUse` + `doNotUse` metadata so LLMs disambiguate cleanly. Browse with `fozikio tools` or `GET /tools`. Auto-generated reference at [docs/tools-reference.md](docs/tools-reference.md)
 - **Long-context dream consolidation** — set `strategy: long-context` to run edge discovery and abstraction in a single large LLM pass instead of N² pairwise calls; surfaces transitive patterns and cross-domain connections that the sequential approach misses
 - **Agent dispatch** — `agent_invoke` lets your agent spawn cheap, cortex-aware sub-tasks using any configured LLM. Knowledge compounds across sessions.
-- **MCP server** — 60 cognitive tools (`query`, `observe`, `believe`, `wander`, `dream`, `goal_set`, `agent_invoke`, `thread_create`, `journal_write`, `evolve`, etc.) over the Model Context Protocol
-
-The result: personality and expertise emerge from accumulated experience, not system prompts. An agent with 200 observations about distributed systems doesn't need to be told "you care about distributed systems." It just knows.
+- **MCP server** — 60 cognitive tools, 13 of them on in a new workspace (`query`, `observe`, `believe`, `wander`, `dream`, `goal_set`, `agent_invoke`, `thread_create`, `journal_write`, `evolve`, etc.) over the Model Context Protocol
 
 Works with Claude Code, Cursor, Windsurf, or any MCP-compatible client. Runs locally (SQLite) or in the cloud (Firestore + Cloud Run).
 
@@ -102,6 +106,8 @@ and you don't need it with `--embed ollama` or `--embed vertex`. To scaffold wit
 `dream`, `reflect` and `digest` depend on it.
 
 The generated `.mcp.json` is version-pinned and platform-aware (Windows `cmd /c` wrapper handled automatically).
+
+If `npm install` tries to compile `better-sqlite3` and fails, use npm 11: `npx npm@11 install`.
 
 See the **[Quick Start](docs/quick-start.md)** guide for the full 5-minute setup.
 
@@ -316,21 +322,16 @@ The plugin system is still available for custom extensions — see [Plugin Docs]
   - [Multi-agent design](docs/multi-agent-design.md) — namespace isolation, bridges, federation
   - [Design specs](docs/superpowers/specs/) — design documents from the v1.2.0 audit-driven refactor
   - [Agent-first setup](docs/agent-first-setup.md) — Workspace initialization walkthrough
-- **[Discussions](https://github.com/Fozikio/cortex-engine/discussions)** — Ask questions, share what you've built
-- **[Contributing](https://github.com/Fozikio/.github/blob/main/CONTRIBUTING.md)** — How to contribute
-- **[Issues](https://github.com/Fozikio/cortex-engine/issues)** — Open work and known gaps
-- **[Security](https://github.com/Fozikio/.github/blob/main/SECURITY.md)** — Report vulnerabilities
+- **[Issues](https://github.com/Fozikio/cortex-engine/issues)** — Known gaps, read-only
 
 ## Community
 
-- [r/Fozikio](https://www.reddit.com/r/Fozikio/) — Project subreddit
-- [GitHub Discussions](https://github.com/Fozikio/cortex-engine/discussions) — Questions, feedback, show what you've built
 - ["I built 44 MCP tools for my cognitive system"](https://reddit.com/r/mcp/comments/1rno9pu/) — r/mcp deep dive (84 upvotes, 27 comments)
 - ["Gave my agent a subconscious"](https://reddit.com/r/clawdbot/comments/1rtvex3/) — r/clawdbot walkthrough (22 upvotes, 34 comments)
 
 ## Related Projects
 
-- [@fozikio/reflex](https://github.com/Fozikio/reflex) — Portable safety guardrails for agents. Rules as data, not code.
+- [@fozikio/reflex](https://github.com/Fozikio/reflex) — Portable safety guardrails for agents (archived).
 - [sigil](https://github.com/Fozikio/sigil) — Agent control surface (archived, no longer maintained).
 - [fozikio.com](https://www.fozikio.com) — Documentation and guides
 

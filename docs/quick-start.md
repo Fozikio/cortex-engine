@@ -104,7 +104,7 @@ need a model. Install Ollama and run `ollama pull qwen3:14b`, or pick a hosted m
 To use Ollama instead, install it from [ollama.com](https://ollama.com), pull an embedding model, and set `--embed ollama`:
 
 ```bash
-ollama pull nomic-embed-text
+ollama pull qwen3-embedding:0.6b
 npx fozikio config --embed ollama
 ```
 

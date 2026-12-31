@@ -5,11 +5,13 @@
 [![GitHub stars](https://img.shields.io/github/stars/Fozikio/cortex-engine)](https://github.com/Fozikio/cortex-engine/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **This project is finished.** 1.13.1 is the last release. The repository is archived: there will be no more fixes, and nobody can open new issues or pull requests. The npm package stays up, and the MIT licence lets you fork it.
+> **Cortex is a retired experiment.** 1.13.0 is the last release. The repository is archived: there will be no more fixes, and nobody can open new issues or pull requests. The npm package stays up, and the MIT licence lets you fork it.
 >
 > Cortex was built in early 2026, when coding agents forgot everything between sessions. Many now keep their own memory, Claude Code included. If yours does, try that first. Cortex is still useful if you want a memory you host yourself, that any MCP client can search, or if you want to read how one was built.
 >
 > The [open issues](https://github.com/Fozikio/cortex-engine/issues) are the known gaps. Read them before you build on this. The install was tested on Windows with Node 22. The Docker image [doesn't include the built-in embeddings](https://github.com/Fozikio/cortex-engine/issues/179).
+>
+> The code here has a few fixes made after 1.13.0 that were never published to npm. They're under [Unreleased](CHANGELOG.md) in the changelog. The main difference is that a new workspace has 33 tools on here, and 13 in 1.13.0.
 
 Persistent memory for AI agents. Open source, LLM-agnostic, works with any MCP client.
 

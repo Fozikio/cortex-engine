@@ -47,7 +47,7 @@ Persistent memory for AI agents. Open source, LLM-agnostic, works with any MCP c
 - **Typed tool catalogue** — every cognitive tool carries `category` + `whenToUse` + `doNotUse` metadata so LLMs disambiguate cleanly. Browse with `fozikio tools` or `GET /tools`. Auto-generated reference at [docs/tools-reference.md](docs/tools-reference.md)
 - **Long-context dream consolidation** — set `strategy: long-context` to run edge discovery and abstraction in a single large LLM pass instead of N² pairwise calls; surfaces transitive patterns and cross-domain connections that the sequential approach misses
 - **Agent dispatch** — `agent_invoke` lets your agent spawn cheap, cortex-aware sub-tasks using any configured LLM. Knowledge compounds across sessions.
-- **MCP server** — 60 cognitive tools, 13 of them on in a new workspace (`query`, `observe`, `believe`, `wander`, `dream`, `goal_set`, `agent_invoke`, `thread_create`, `journal_write`, `evolve`, etc.) over the Model Context Protocol
+- **MCP server** — 60 cognitive tools over the Model Context Protocol. A new workspace has 33 of them on (`query`, `observe`, `believe`, `wander`, `dream`, `thread_create`, `journal_write`, `evolve`, etc.); `goal_set`, `agent_invoke` and the rest are [yours to turn on](#choosing-the-tools)
 
 Works with Claude Code, Cursor, Windsurf, or any MCP-compatible client. Runs locally (SQLite) or in the cloud (Firestore + Cloud Run).
 
@@ -311,6 +311,22 @@ As of v1.0.0, all 60 cognitive tools are built into cortex-engine core — no se
 | **Stats** | `stats`, `query_explain` |
 
 The plugin system is still available for custom extensions — see [Plugin Docs](https://www.fozikio.com/products/plugins/).
+
+### Choosing the tools
+
+A new workspace has 33 tools on, listed in its `.fozikio/TOOLS.md`. To choose your own set, give the primary entry in `.fozikio/agent.yaml` a `cognitive_tools` list and restart the server:
+
+```yaml
+cortex:
+  project:
+    store: sqlite
+    embed: built-in
+    llm: ollama
+    primary: true
+    cognitive_tools: [believe, dream, goal_set, agent_invoke]
+```
+
+The list replaces the default one, so include the default tools you want to keep. These 13 stay on whatever you list: `query`, `observe`, `wonder`, `speculate`, `recall`, `neighbors`, `predict`, `context`, `feedback`, `stats`, `ops_append`, `ops_query` and `ops_update`. `fozikio tools` lists all 60.
 
 ## Documentation
 

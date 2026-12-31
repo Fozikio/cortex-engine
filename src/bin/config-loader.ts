@@ -15,6 +15,9 @@ import { parse as parseYaml } from 'yaml';
 import { DEFAULT_CONFIG } from '../core/config.js';
 import type { CortexConfig, AgentConfig, AgentEntry } from '../core/config.js';
 
+/** What a namespace gets when it is declared without a tool list of its own. */
+const MINIMAL_TOOLS = ['observe', 'query', 'recall', 'neighbors', 'predict'];
+
 /** Named cortex entry from agent.yaml (new format). */
 interface NamedCortexEntry {
   store?: string;
@@ -82,11 +85,16 @@ function extractFromNamedCortexMap(cortexMap: Record<string, NamedCortexEntry>):
   if (entry.nli) partial.nli = entry.nli;
 
   if (entry.cognitive_tools || entry.collections_prefix) {
+    // The server exposes the union over all namespaces, so with the full default list left in place
+    // an operator's own `cognitive_tools` could never leave a tool out (#177).
+    const defaults = entry.cognitive_tools
+      ? { default: { ...DEFAULT_CONFIG.namespaces.default, cognitive_tools: [...MINIMAL_TOOLS] } }
+      : DEFAULT_CONFIG.namespaces;
     partial.namespaces = {
-      ...DEFAULT_CONFIG.namespaces,
+      ...defaults,
       [namespaceName]: {
         description: `Namespace for ${namespaceName}`,
-        cognitive_tools: entry.cognitive_tools ?? ['observe', 'query', 'recall', 'neighbors', 'predict'],
+        cognitive_tools: entry.cognitive_tools ?? [...MINIMAL_TOOLS],
         collections_prefix: entry.collections_prefix ?? `${namespaceName}_`,
       },
     };
@@ -124,7 +132,7 @@ function applyAgentScope(config: CortexConfig, entry: AgentEntry): CortexConfig 
     scoped.namespaces[ns] = {
       default: true,
       description: entry.description ?? `Namespace for agent ${ns}`,
-      cognitive_tools: ['observe', 'query', 'recall', 'neighbors', 'predict'],
+      cognitive_tools: [...MINIMAL_TOOLS],
       collections_prefix: `${ns}_`,
     };
   } else {

@@ -32,7 +32,7 @@ src/
 ├── core/           # Config, types, utilities
 ├── engines/        # Cognitive processing, memory consolidation, FSRS, dream pipeline
 ├── federation/     # Peer discovery via sigil, cross-instance queries
-├── mcp/            # MCP server with 27+ cognitive tools
+├── mcp/            # MCP server; 60 tools, `DEFAULT_COGNITIVE_TOOLS` (core/config.ts) on by default
 ├── namespace/      # Multi-namespace management
 ├── plugins/        # Plugin system
 ├── providers/      # LLM/embedding providers (Anthropic, OpenAI, Vertex, HuggingFace)

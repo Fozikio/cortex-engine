@@ -234,6 +234,20 @@ export function resolveModelTier(
 
 // ─── Defaults ─────────────────────────────────────────────────────────────────
 
+/**
+ * The tools a workspace has when its config names none: everything the files `fozikio init` writes
+ * tell an agent to call. init.test.ts holds this list, the generated TOOLS.md and the running
+ * server to each other (#177).
+ */
+export const DEFAULT_COGNITIVE_TOOLS: readonly string[] = [
+  'observe', 'wonder', 'speculate', 'believe', 'contradict', 'reflect', 'digest',
+  'query', 'recall', 'context', 'predict', 'validate', 'neighbors', 'wander', 'feedback',
+  'thread_create', 'thread_update', 'thread_resolve', 'threads_list',
+  'ops_append', 'ops_query', 'ops_update',
+  'evolve', 'evolution_list', 'evolution_resolve', 'journal_write', 'journal_read',
+  'stats', 'dream', 'sleep_pressure', 'consolidation_status', 'query_explain', 'retrieval_audit',
+];
+
 export const DEFAULT_CONFIG: CortexConfig = {
   store: 'sqlite',
   embed: 'built-in',
@@ -242,7 +256,7 @@ export const DEFAULT_CONFIG: CortexConfig = {
     default: {
       default: true,
       description: 'Default namespace',
-      cognitive_tools: ['observe', 'query', 'recall', 'neighbors', 'predict'],
+      cognitive_tools: [...DEFAULT_COGNITIVE_TOOLS],
       collections_prefix: '',
     },
   },

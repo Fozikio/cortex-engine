@@ -29,7 +29,7 @@ That's it. The agent now has:
 ### CLAUDE.md — The Agent's Instruction Manual
 
 When the agent reads `CLAUDE.md`, it immediately understands:
-- All 15+ cognitive tools (`query`, `observe`, `believe`, `wander`, etc.)
+- Which cognitive tools it has (`query`, `observe`, `believe`, `wander`, etc.), listed in full in `.fozikio/TOOLS.md`
 - Usage patterns (query before working, observe when learning, dream to consolidate)
 - Which hooks are installed and why they exist
 - Which skills are available

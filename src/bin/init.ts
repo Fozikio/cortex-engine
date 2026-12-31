@@ -20,6 +20,7 @@
 
 import { mkdirSync, writeFileSync, existsSync, readFileSync, cpSync, readdirSync, chmodSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
+import { DEFAULT_COGNITIVE_TOOLS } from '../core/config.js';
 import type { CortexConfig } from '../core/config.js';
 import { fileURLToPath } from 'node:url';
 import { ensureEmbeddings } from './embeddings-cmd.js';
@@ -329,7 +330,7 @@ Don't dump everything into \`observe()\`. Match the tool to what you're recordin
 | Operational breadcrumbs during work | \`ops_append\` | observe() |
 | An identity or behavior change | \`evolve\` | observe() |
 
-## Core Tools (25)
+## Tools (${DEFAULT_COGNITIVE_TOOLS.length})
 
 **Write — record knowledge:**
 | Tool | Purpose |
@@ -338,6 +339,7 @@ Don't dump everything into \`observe()\`. Match the tool to what you're recordin
 | \`wonder\` | Record an open question or curiosity — stored separately from facts |
 | \`speculate\` | Record a hypothesis or untested idea — excluded from default retrieval |
 | \`believe\` | Update what you believe about an existing memory |
+| \`contradict\` | Check an observation against a memory, and record a real conflict |
 | \`reflect\` | Synthesize what you know about a topic into a grounded reflection |
 | \`digest\` | Ingest a document — extracts facts and generates reflections |
 
@@ -345,11 +347,13 @@ Don't dump everything into \`observe()\`. Match the tool to what you're recordin
 | Tool | Purpose |
 |------|---------|
 | \`query\` | Search memories by meaning |
+| \`context\` | Load relevant memories before a response, sized to a token budget |
 | \`recall\` | List recent observations chronologically |
 | \`predict\` | Anticipate what memories might be relevant next |
 | \`validate\` | Confirm or deny a prediction — strengthens or weakens the memory |
 | \`neighbors\` | Explore memories connected to a specific concept |
 | \`wander\` | Random walk for serendipitous discovery |
+| \`feedback\` | Say whether a retrieved memory helped |
 
 **Threads — ongoing work:**
 | Tool | Purpose |
@@ -371,6 +375,7 @@ Don't dump everything into \`observe()\`. Match the tool to what you're recordin
 |------|---------|
 | \`evolve\` | Propose a change to values, preferences, or patterns |
 | \`evolution_list\` | View pending or applied identity proposals |
+| \`evolution_resolve\` | Apply, reject, or revert a proposal |
 | \`journal_write\` | Write a daily reflective entry |
 | \`journal_read\` | Read past journal entries |
 
@@ -379,6 +384,14 @@ Don't dump everything into \`observe()\`. Match the tool to what you're recordin
 |------|---------|
 | \`stats\` | Memory counts and namespace health |
 | \`dream\` | Consolidate observations into long-term memories (run periodically) |
+| \`sleep_pressure\` | How overdue \`dream\` is |
+| \`consolidation_status\` | Whether consolidation is keeping up |
+| \`query_explain\` | Why a query returned what it did |
+| \`retrieval_audit\` | Patterns in past searches: retries, misses, weak routes |
+
+\`reflect\`, \`digest\`, \`dream\` and \`query_explain\` need the language model named in \`.fozikio/agent.yaml\` (Ollama by default) to be running. The rest work without one.
+
+The engine has more tools than these. To choose your own set, list them under \`cognitive_tools\` in \`.fozikio/agent.yaml\` (see the cortex-engine README), then restart the server.
 
 ## Hard Rules
 
@@ -394,7 +407,7 @@ const CLAUDE_MD = `# Cognitive Tools
 
 This workspace uses [cortex-engine](https://github.com/Fozikio/cortex-engine) for persistent memory.
 
-**Read \`.fozikio/TOOLS.md\` for the full tool reference** — all 25+ cognitive tools with usage guidance.
+**Read \`.fozikio/TOOLS.md\` for the full tool reference** — every tool this workspace has, with usage guidance.
 
 ## Memory
 
@@ -754,14 +767,13 @@ export async function runInit(
 
   // Success output
   const relativePath = opts.here ? '.' : opts.name;
-  const toolCount = 25 + (pluginSections ? pluginSections.split('| `').length - 1 : 0);
 
   const log = (s: string) => console.error(s);
   log('');
   log(`  \u25C7 store \u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7 ${opts.store}`);
   log(`  \u25C7 embeddings \u00B7\u00B7\u00B7 ${opts.embed}`);
   log(`  \u25C7 namespaces \u00B7\u00B7\u00B7 2 configured (edit agent.yaml to add more)`);
-  log(`  \u25C7 tools \u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7 ${toolCount} registered`);
+  log(`  \u25C7 tools \u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7 ${DEFAULT_COGNITIVE_TOOLS.length} on`);
   if (installedHooks.length > 0) {
     log(`  \u25C7 hooks \u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7\u00B7 ${installedHooks.length} installed`);
   }

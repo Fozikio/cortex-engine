@@ -126,7 +126,7 @@ Review code or designs by comparing against accumulated knowledge:
 
 ## Available Tools
 
-**60 tools** across 13 categories. Run `fozikio tools` for the full list with descriptions.
+**60 tools** across 13 categories. A new workspace has 33 of them on, listed in `.fozikio/TOOLS.md`; `cognitive_tools` in `.fozikio/agent.yaml` changes the set. Run `fozikio tools` for the full list with descriptions.
 
 | Category | Count | Tools |
 |---|---|---|

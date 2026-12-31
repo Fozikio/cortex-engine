@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **A new workspace has the tools its files describe** (#177). `init` printed "25 registered" and wrote a `TOOLS.md`, `CLAUDE.md` and skill that tell the agent to call `believe`, `dream`, `thread_create`, `journal_write` and others, but the server had 13 tools on and answered "Unknown tool". It now has 33 on: every tool those files tell an agent to call. `TOOLS.md` lists exactly those, and `init` prints the real number. Workspaces made by an earlier `init` get them too, on the next start with this version. The longer tool list costs an agent about 30 KB of context instead of 13 KB.
+- The README says how to turn other tools on or off. A config with its own `cognitive_tools` list, or its own `namespaces`, has the same tools as before.
+
 ## [1.13.1] — 2026-12-30
 
 The last release. The project is finished and the repository is archived; the package stays on npm.
